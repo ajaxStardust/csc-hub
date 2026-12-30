@@ -1,5 +1,9 @@
 # `csc-hub` — Zero-Manual-Entry Portfolio Dashboard for CSC
 
+[![Contract-Style Comments CSC Project Hub](https://github.com/user-attachments/assets/dc2beaec-fd30-4238-a068-9e1ac1a8dd6b)](https://youtu.be/uXUHFbFSIvA)
+> ▶️ **[Introduction to CSC Hub](https://youtu.be/uXUHFbFSIvA)**
+
+
 **`csc-hub`** is a standalone, zero-dependency companion tool for [**Contract-Style Comments (CSC)**](https://github.com/ajaxStardust/contract-style-comments) and [**`csc-mcp`**](https://github.com/ajaxStardust/csc-mcp).
 
 Instead of updating Kanban cards by hand, **`csc-hub`** scans your existing repository directory for `CONTRACT.md`, `FUTURE.md`, `DELTALOG.md`, and `.csc-locks.json` files and generates a single self-contained HTML dashboard — deterministically, with zero LLM tokens and no database.
