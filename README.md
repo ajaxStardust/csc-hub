@@ -2,34 +2,100 @@
 
 **`csc-hub`** is a standalone, zero-dependency companion tool for [**Contract-Style Comments (CSC)**](https://github.com/ajaxStardust/contract-style-comments) and [**`csc-mcp`**](https://github.com/ajaxStardust/csc-mcp).
 
-Every Kanban board fails the same way: someone has to keep updating the cards by hand. If your repositories already keep `CONTRACT.md`, `FUTURE.md`, and `DELTALOG.md`, **`csc-hub`** scans them deterministically (zero LLM tokens, zero background RAM) and builds a single static HTML dashboard with:
+Instead of updating Kanban cards by hand, **`csc-hub`** scans your existing repository directory for `CONTRACT.md`, `FUTURE.md`, `DELTALOG.md`, and `.csc-locks.json` files and generates a single self-contained HTML dashboard — deterministically, with zero LLM tokens and no database.
 
-- **Collapsible Roadmap Cards** — starts collapsed (`3 open · 3 recent` + last updated date) so scanning dozens of repos stays fast.
-- **Bottom-to-Top Recency** — reads `MERGED` rows from `DELTALOG.md` (with `FUTURE.md` fallback) newest-first so completed lists never get stuck on old milestones.
-- **SHA-256 Lock Badges** — shows `🔒 CSC` / `⚠ CSC` / `CSC` automatically when `csc-mcp` is installed (or pure stdlib `.csc-locks.json` detection when it isn't).
-- **Grid + Table Views, Stack Filter Pills, Live Search, Dark/Light Theme** — all in a single self-contained HTML file.
+## What It Shows
+
+- **Collapsible Roadmap Cards** — each repo starts collapsed (`3 open · 3 recent` + last updated date) so scanning dozens of projects stays fast.
+- **Newest-First Recency** — reads `MERGED` rows from `DELTALOG.md` bottom-to-top (with `FUTURE.md` fallback) so recent completions stay visible.
+- **Lock Status Badges** — shows `🔒 CSC` / `⚠ CSC` / `CSC` using `csc-mcp` when installed, or pure stdlib `.csc-locks.json` verification otherwise.
+- **Grid & Table Views, Stack Filter Pills, Live Search, Dark/Light Theme** — all bundled into one static HTML file.
 
 ---
 
 ## Quick Start
 
+Pick whichever runtime you already have — **Docker Compose**, **Podman**, or plain **Python 3.10+**.
+
+### 1. Docker Compose (Recommended for Containers)
+
+Requires Docker and the Compose plugin (`docker compose`). On Debian/Ubuntu:
+
 ```bash
-# Run directly with Python 3.10+ (zero third-party packages required)
-python3 csc_hub.py --root ~/projects --output ~/projects/hub.html
-
-# Optional: serve the generated dashboard locally
-python3 csc_hub.py --root ~/projects --output ~/projects/hub.html --serve --port 8105
-
-# Optional: only scan folders matching a glob pattern, with live HTTP probing
-python3 csc_hub.py --root /www/wwwroot --match "*.lan" --exclude "default.lan" --probe
+sudo apt update && sudo apt install -y docker.io docker-compose-v2
 ```
 
-### Install as a CLI (`pipx` / `pip`)
+Then build and start the dashboard:
+
+```bash
+git clone https://github.com/ajaxStardust/csc-hub.git
+cd csc-hub
+CSC_HUB_REPOS=/path/to/your/repos docker compose up -d --build
+```
+
+- By default it scans `/www/wwwroot` (read-only) and writes output to `./out/index.html`.
+- Override paths with `CSC_HUB_REPOS` and `CSC_HUB_OUT` environment variables (or edit `docker-compose.yml`).
+- It binds to `127.0.0.1:8105` by default so your repo paths and roadmaps stay private.
+
+### 2. Podman (Daemonless Alternative to Docker)
+
+If you prefer not to run the Docker daemon, **Podman** works as a drop-in replacement using the exact same `Dockerfile` and `docker-compose.yml`:
+
+```bash
+# Install on Debian/Ubuntu (or Fedora/RHEL via dnf)
+sudo apt update && sudo apt install -y podman podman-compose
+
+# Run with Compose
+CSC_HUB_REPOS=/path/to/your/repos podman-compose up -d --build
+
+# Or without Compose
+podman build -t csc-hub .
+podman run -d --name csc-hub \
+  -p 127.0.0.1:8105:8105 \
+  -v /path/to/your/repos:/repos:ro \
+  -v ./out:/out \
+  csc-hub
+```
+
+*(On SELinux hosts such as Fedora/RHEL, append `,Z` to the volume mounts: `:/repos:ro,Z` and `:/out:Z`.)*
+
+### 3. Direct Python 3.10+ (Zero Dependencies)
+
+No container runtime or `pip install` needed — `csc_hub.py` uses only the Python standard library:
+
+```bash
+# Generate a static HTML file
+python3 csc_hub.py --root ~/projects --output ~/projects/csc-hub.html
+
+# Generate and serve locally
+python3 csc_hub.py --root ~/projects --serve --port 8105
+
+# Serve on your LAN interface (replace with your server IP in the browser)
+python3 csc_hub.py --root /www/wwwroot --serve --host 0.0.0.0 --port 8105
+```
+
+### Install as a CLI (`pip` / `pipx`)
 
 ```bash
 pip install -e .
 csc-hub --root ~/projects --output ./index.html
 ```
+
+---
+
+## Viewing a Remote Server Securely (SSH Tunnel)
+
+Because the container binds to `127.0.0.1:8105` on the server, forward it to your desktop over SSH instead of exposing it publicly:
+
+```bash
+ssh -N -L 8105:127.0.0.1:8105 user@your-server
+```
+
+- `-L 8105:127.0.0.1:8105` forwards port `8105` on the server to port `8105` on your desktop.
+- `-N` keeps the tunnel open without opening a remote shell.
+- Open `http://127.0.0.1:8105/` in your desktop browser while the command stays running.
+
+If you expose it through a reverse proxy (nginx / aaPanel / Caddy), put it behind authentication since it lists repository names, paths, and roadmap notes.
 
 ---
 
@@ -41,13 +107,14 @@ csc-hub --root ~/projects --output ./index.html
 | `--output FILE` | `<root>/csc-hub.html` | Output static HTML file path (written atomically) |
 | `--match GLOB` | `*` | Only include directories matching glob (e.g. `*.lan`) |
 | `--exclude NAME` | *(repeatable)* | Skip directory names (e.g. `--exclude node_modules`) |
-| `--only-csc` | `false` | Show only directories that contain a CSC contract (`contract/CONTRACT.md` or root `CONTRACT.md`) |
+| `--only-csc` | `false` | Show only directories with a CSC contract (`contract/CONTRACT.md` or root `CONTRACT.md`) |
 | `--max-open N` | `3` | Maximum open priority items per card |
 | `--max-recent N` | `3` | Maximum recently completed items per card |
 | `--probe` | `false` | Probe `https://<dir>` / `http://<dir>` reachability (useful for local `*.lan` vhosts) |
-| `--config FILE` | *(none)* | Optional JSON file with `descriptions` and `ports` overrides |
+| `--config FILE` | *(none)* | Optional JSON file with `title`, `descriptions`, and `ports` overrides |
 | `--title TEXT` | `CSC Hub — <root>` | Custom page title |
 | `--serve` | `false` | Serve the generated file via Python's built-in HTTP server |
+| `--host IP` | `127.0.0.1` | Bind address for `--serve` (use `0.0.0.0` for LAN access) |
 | `--port N` | `8105` | Port for `--serve` |
 
 ### Optional `csc-hub.json`
@@ -81,4 +148,4 @@ csc-hub --root ~/projects --output ./index.html
 
 ## License
 
-GPL-3.0-or-later
+GPL-3.0-or-later — see [LICENSE](LICENSE).
