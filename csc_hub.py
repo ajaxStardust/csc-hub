@@ -337,7 +337,7 @@ def collect_projects(
         if do_probe:
             primary_url, status_code, status_kind, status_label = probe_site(name)
         else:
-            primary_url, status_code, status_kind, status_label = (f"file://{sdir}", None, "muted", "Local")
+            primary_url, status_code, status_kind, status_label = (f"http://{name}", None, "muted", "Local")
         desc = derive_description(name, sdir, desc_map)
         items.append(
             {
