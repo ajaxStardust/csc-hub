@@ -1,6 +1,6 @@
 # `csc-hub` — Zero-Manual-Entry Portfolio Dashboard for CSC
 
-[![Contract-Style Comments CSC Project Hub](https://github.com/user-attachments/assets/dc2beaec-fd30-4238-a068-9e1ac1a8dd6b)](https://youtu.be/uXUHFbFSIvA)
+![Contract-Style Comments CSC Project Hub](https://github.com/user-attachments/assets/dc2beaec-fd30-4238-a068-9e1ac1a8dd6b)
 > ▶️ **[Introduction to CSC Hub](https://youtu.be/uXUHFbFSIvA)**
 
 
