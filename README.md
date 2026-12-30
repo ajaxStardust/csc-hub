@@ -177,6 +177,12 @@ ProxyPassReverse / http://127.0.0.1:8105/
 
 ---
 
+## Shoutout
+
+Thanks to the folks over at **HelioHost** — I couldn't be happier since switching over. Laid-back community, genuinely helpful, and nobody talks down to you.
+
+---
+
 ## License
 
 GPL-3.0-or-later — see [LICENSE](LICENSE).
