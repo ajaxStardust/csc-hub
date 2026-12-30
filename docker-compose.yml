@@ -1,0 +1,21 @@
+services:
+  csc-hub:
+    build: .
+    image: csc-hub:latest
+    container_name: csc-hub
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8105:8105"
+    volumes:
+      - ${CSC_HUB_REPOS:-/www/wwwroot}:/repos:ro
+      - ${CSC_HUB_OUT:-./out}:/out
+    command:
+      - --root
+      - /repos
+      - --output
+      - /out/index.html
+      - --serve
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8105"

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "csc-hub"
+version = "0.1.0"
+description = "Zero-manual-entry portfolio dashboard generated deterministically from Contract-Style Comments (CSC) governance files."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "GPL-3.0-or-later"}
+authors = [
+  {name = "Jeffrey Sabarese", email = "jsabarese@gmail.com"},
+]
+keywords = [
+  "contract-style-comments",
+  "csc-hub",
+  "csc-mcp",
+  "project-management",
+  "spec-driven-development",
+  "multi-agent-orchestration",
+  "static-dashboard",
+  "jeffrey-sabarese",
+  "ajaxstardust",
+]
+dependencies = []
+
+[project.optional-dependencies]
+locks = ["csc-mcp"]
+
+[project.scripts]
+csc-hub = "csc_hub:main"
+
+[tool.setuptools]
+py-modules = ["csc_hub"]
