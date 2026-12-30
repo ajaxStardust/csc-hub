@@ -90,7 +90,7 @@ def derive_description(name: str, site_dir: Path, overrides: Dict[str, str]) -> 
         if cand.is_file():
             for line in read_text_safe(cand, 4096).splitlines():
                 st = line.strip().lstrip("#").strip()
-                if st and not st.startswith(("![", "[![", "---", "```", ">")):
+                if st and not st.startswith(("![", "[![", "---", "```", ">", "<")):
                     st = re.sub(r"[`*_]", "", st)
                     if len(st) > 6:
                         return st[:110] + ("…" if len(st) > 110 else "")
@@ -495,7 +495,7 @@ def render_html(projects: List[dict], title: str, root: Path, scanned_at: str) -
     .pill, .btn {{ cursor: pointer; background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; padding: 0.3rem 0.7rem; font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem; }}
     .pill.is-active, .btn.is-active {{ border-color: var(--accent); color: var(--accent); }}
     .pill-count {{ font-family: var(--mono); font-size: 0.72rem; opacity: 0.8; }}
-    .grid-view {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 0.85rem; }}
+    .grid-view {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 0.85rem; align-items: start; }}
     .card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }}
     .card:hover {{ background: var(--surface-hover); border-color: var(--border-strong); }}
     .card-top {{ display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }}
