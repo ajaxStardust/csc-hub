@@ -95,7 +95,34 @@ ssh -N -L 8105:127.0.0.1:8105 user@your-server
 - `-N` keeps the tunnel open without opening a remote shell.
 - Open `http://127.0.0.1:8105/` in your desktop browser while the command stays running.
 
-If you expose it through a reverse proxy (nginx / aaPanel / Caddy), put it behind authentication since it lists repository names, paths, and roadmap notes.
+If you expose it through a reverse proxy, put it behind authentication since it lists repository names, paths, and roadmap notes.
+
+### Apache Reverse Proxy
+
+Enable `proxy` and `proxy_http` (`sudo a2enmod proxy proxy_http`), then add to your VirtualHost:
+
+```apache
+ProxyPreserveHost On
+ProxyPass / http://127.0.0.1:8105/
+ProxyPassReverse / http://127.0.0.1:8105/
+
+# Recommended: basic auth gate
+<Location />
+    AuthType Basic
+    AuthName "CSC Hub"
+    AuthUserFile /etc/apache2/.htpasswd
+    Require valid-user
+</Location>
+```
+
+### aaPanel (Nginx / Apache)
+
+1. In **aaPanel → Website**, add a site for your subdomain (e.g. `hub.example.com`) and issue Let's Encrypt SSL.
+2. Open the site's **Reverse proxy** tab → **Add reverse proxy**.
+3. Set **Target URL** to `http://127.0.0.1:8105` and **Sent Domain** to `$host`, then save.
+4. Enable **Password Access** (under the site's settings) to keep the dashboard private.
+
+*(Since `csc-hub` is a single static HTML generator with no database, it can also be served directly as a plain static file by Apache/nginx without `--serve` or a proxy — just point `--output` at your webroot and refresh on a cron.)*
 
 ---
 
